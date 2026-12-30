@@ -346,6 +346,13 @@ button{font:inherit; color:inherit; background:none; border:0; margin:0; padding
   .toolbar,.tabbar,.sidebar{backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg-elevated);}
 }
 
+/* ============ 关闭页 ============ */
+.closed{position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:var(--bg-grouped); color:var(--label); text-align:center; padding:0 32px;}
+.closed[hidden]{display:none;}
+.closed .ic{font-size:2.6rem; line-height:1;}
+.closed .big{font-size:2.125rem; font-weight:700; letter-spacing:-0.02em;}
+.closed .sub{font-size:1.0625rem; color:var(--label-2);}
+
 /* ============ 使用说明面板 ============ */
 .guide{
   position:fixed; inset:0; z-index:70; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch;
@@ -366,6 +373,11 @@ button{font:inherit; color:inherit; background:none; border:0; margin:0; padding
 </style>
 </head>
 <body>
+<div class="closed" id="closed" hidden>
+  <div class="ic">🔒</div>
+  <div class="big">网页已关闭</div>
+  <div class="sub">祝考试顺利！</div>
+</div>
 <div class="app">
   <nav class="sidebar" aria-label="主导航">
     <div class="brand">设计模式刷题</div>
@@ -830,8 +842,22 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
-  applyTheme(); renderAll();
-  if (!localStorage.getItem("qb_notice_v1")) { localStorage.setItem("qb_notice_v1", "1"); openGuide(); }
+  var DEADLINE = new Date(2027, 0, 5, 13, 0, 0); // 2027-01-05 13:00（本机时间）到点关闭
+  function checkClosed() {
+    if (new Date() >= DEADLINE) {
+      var c = document.getElementById("closed");
+      if (c) c.hidden = false;
+      return true;
+    }
+    return false;
+  }
+  if (!checkClosed()) {
+    applyTheme(); renderAll();
+    if (!localStorage.getItem("qb_notice_v1")) { localStorage.setItem("qb_notice_v1", "1"); openGuide(); }
+    setInterval(checkClosed, 15000); // 开着页面的，到点 15 秒内自动锁上
+  } else {
+    applyTheme();
+  }
 })();
 
 </script>
