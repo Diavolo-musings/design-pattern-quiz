@@ -345,6 +345,24 @@ button{font:inherit; color:inherit; background:none; border:0; margin:0; padding
 @media (prefers-reduced-transparency: reduce){
   .toolbar,.tabbar,.sidebar{backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg-elevated);}
 }
+
+/* ============ 使用说明面板 ============ */
+.guide{
+  position:fixed; inset:0; z-index:70; display:none; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--bg-grouped);
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 32px);
+}
+.guide.on{display:block;}
+.guide .gh{display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;}
+.guide h1{font-size:1.375rem; font-weight:700; letter-spacing:-0.015em; margin:0;}
+.guide h2{font-size:1.0625rem; font-weight:600; margin:18px 0 8px;}
+.guide p,.guide li{font-size:1.0625rem; line-height:1.6;}
+.guide ul{margin:8px 0; padding-left:1.4em;}
+.guide table{width:100%; border-collapse:collapse; font-size:0.9375rem; line-height:1.5; background:var(--bg-cell); border-radius:18px; overflow:hidden; margin:8px 0;}
+.guide th,.guide td{text-align:left; padding:10px 12px; border-bottom:0.5px solid var(--separator); vertical-align:top;}
+.guide th{color:var(--label-2); font-weight:600; width:30%; background:var(--fill-2);}
+.guide tr:last-child td,.guide tr:last-child th{border-bottom:0;}
+@media (min-width:900px){ .guide{max-width:760px; margin:0 auto; box-shadow:0 0 0 1px var(--separator);} }
 </style>
 </head>
 <body>
@@ -399,9 +417,19 @@ button{font:inherit; color:inherit; background:none; border:0; margin:0; padding
   <div class="set-row"><span>答题后自动跳到下一题</span>
     <button role="switch" aria-checked="false" id="swAuto" style="width:51px;height:31px;border-radius:16px;background:var(--switch-off);position:relative;transition:background .25s"><i style="position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s"></i></button>
   </div>
+  <div class="set-row" id="btnGuide" role="button" tabindex="0"><span>使用说明</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--label-3)" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
   <div class="set-row"><span>清空做题记录</span><button class="btn destructive" id="btnReset" style="min-height:36px;font-size:0.9375rem">清空</button></div>
   <div class="set-row"><span>清除全部数据与缓存</span><button class="btn destructive" id="btnWipe" style="min-height:36px;font-size:0.9375rem">清除</button></div>
   <p class="set-note" id="setNote"></p>
+</div>
+
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="使用说明与公告">
+  <div class="gh">
+    <h1>使用说明与公告</h1>
+    <button class="icon-btn" id="btnGuideX" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="guideBody"></div>
+  <div style="padding:20px 0 8px"><button class="btn prominent full" id="btnGuideOk">知道了</button></div>
 </div>
 
 <script>
@@ -418,6 +446,33 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
   const CATS = ["总览与原则", "创建型模式", "结构型模式", "行为型模式", "UML与建模"];
   const DIFFS = { 1: "基础", 2: "中等", 3: "综合" };
   const TYPES = { single: "单选题", multi: "多选题", fill: "填空题", judge: "判断题" };
+
+  const GUIDE = '<h2>一、怎么使用</h2>' +
+    '<p><a style="color:var(--accent-text)" href="https://diavolo-musings.github.io/design-pattern-quiz/">https://diavolo-musings.github.io/design-pattern-quiz/</a></p>' +
+    '<p>手机点开链接即可刷题，无需注册。建议在 <b>Safari / 手机自带浏览器</b> 中打开后「添加到主屏幕」，下次从桌面图标直接进入，全屏无干扰。</p>' +
+    "<h2>二、功能说明</h2>" +
+    '<table><tr><th>功能</th><th>说明</th></tr>' +
+    "<tr><td>刷题</td><td>点选答案即时判分，每题附解析；底部有「上一题 / 看答案 / 提交 / 下一题」</td></tr>" +
+    "<tr><td>答题卡</td><td>看全部题号：绿=已答对、红=答错、灰=未做，点题号直接跳转；可按类别/难度/题型/状态筛选排序</td></tr>" +
+    "<tr><td>错题本</td><td>做错的题自动收录，点进去只重刷错题</td></tr>" +
+    "<tr><td>标记</td><td>想回头再看的题点旗标，答题卡里橙色小点标记</td></tr>" +
+    "<tr><td>设置</td><td>深浅色跟随手机系统（也可手动切）；清空做题记录；清除全部数据与缓存；使用说明</td></tr>" +
+    "<tr><td>进度</td><td>自动保存在你自己手机浏览器里，离线可刷、不联网上传</td></tr></table>" +
+    "<h2>三、统计与隐私说明</h2>" +
+    "<ul><li>站主<b>仅使用 Cloudflare Web Analytics 统计页面访问次数</b>（按设备去重的访客数），用于了解大家的使用情况</li>" +
+    "<li><b>不收集</b>姓名、学号、微信账号等任何个人信息，<b>不涉及任何隐私操作</b></li>" +
+    "<li>页面无广告、无登录、无追踪插件</li></ul>" +
+    "<h2>四、访问安排（重要）</h2>" +
+    "<p>题库现有 218 道题（含答案与解析），随时可刷。</p>" +
+    '<p style="color:var(--red);font-weight:700;font-size:1.125rem">⛔ 本站将于 2027 年 1 月 5 日 13:00（考试前半小时）正式关闭访问，届时页面将无法打开，请提前完成复习。</p>' +
+    "<p>祝考试顺利，高分过！🎉</p>" +
+    "<h2>五、常见问题</h2>" +
+    "<ul><li>打不开：刷新一次 / 换手机自带浏览器打开；仍不行就重新发一次链接</li>" +
+    "<li>换手机后进度没了：进度存在本机，换设备不迁移（正常现象）</li>" +
+    "<li>题目有疑问：群里反馈给站主，站主更新题库并推送（已刷进度不受影响）</li></ul>";
+
+  function openGuide() { var b = $("#guideBody"); if (b && !b.innerHTML) b.innerHTML = GUIDE; $("#guide").classList.add("on"); document.body.style.overflow = "hidden"; }
+  function closeGuide() { $("#guide").classList.remove("on"); document.body.style.overflow = ""; }
 
   let state = load();
   function load() {
@@ -754,6 +809,9 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
       setTimeout(() => { wip.dataset.arm = ""; wip.textContent = "清除"; }, 3000);
     }
   });
+  $("#btnGuide").addEventListener("click", openGuide);
+  $("#btnGuideX").addEventListener("click", closeGuide);
+  $("#btnGuideOk").addEventListener("click", closeGuide);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (state.theme === "system") applyTheme(); });
 
   /* ---------- swipe & keys ---------- */
@@ -780,6 +838,7 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
   applyTheme(); renderAll();
+  if (!localStorage.getItem("qb_notice_v1")) { localStorage.setItem("qb_notice_v1", "1"); openGuide(); }
 })();
 
 </script>
