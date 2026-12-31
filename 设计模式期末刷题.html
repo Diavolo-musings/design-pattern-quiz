@@ -459,7 +459,7 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
   const DIFFS = { 1: "基础", 2: "中等", 3: "综合" };
   const TYPES = { single: "单选题", multi: "多选题", fill: "填空题", judge: "判断题" };
 
-  const GUIDE = '<p style="color:var(--red);font-weight:700;font-size:1.125rem;line-height:1.5;padding:12px 14px;border:1px solid var(--no-border);border-radius:14px;background:var(--no-tint)">⛔ 本站将于 2027 年 1 月 5 日 13:00（考试前半小时）正式关闭访问，届时页面将无法打开，请提前完成复习。</p>' +
+  const GUIDE = '<p style="color:var(--red);font-weight:700;font-size:1.125rem;line-height:1.5;padding:12px 14px;border:1px solid var(--no-border);border-radius:14px;background:var(--no-tint)">⛔ 本站将于 2027 年 1 月 5 日 12:30（考前一小时）正式关闭访问，届时页面将无法打开。题目来源为网络搜集，仅供参考，祝考试顺利！</p>' +
     '<h2>一、怎么使用</h2>' +
     '<p><a style="color:var(--accent-text)" href="https://diavolo-musings.github.io/design-pattern-quiz/">https://diavolo-musings.github.io/design-pattern-quiz/</a></p>' +
     '<p>手机点开链接即可刷题，无需注册。建议在 <b>Safari / 手机自带浏览器</b> 中打开后「添加到主屏幕」，下次从桌面图标直接进入，全屏无干扰。</p>' +
@@ -842,7 +842,7 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
-  var DEADLINE = new Date(2027, 0, 5, 13, 0, 0); // 2027-01-05 13:00（本机时间）到点关闭
+  var DEADLINE = new Date(2027, 0, 5, 12, 30, 0); // 2027-01-05 12:30（本机时间）到点关闭（考前一小时）
   function checkClosed() {
     if (new Date() >= DEADLINE) {
       var c = document.getElementById("closed");
