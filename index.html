@@ -853,7 +853,7 @@ window.QBANK = [{"id": "q14n7i5b", "type": "single", "cat": "总览与原则", "
   }
   if (!checkClosed()) {
     applyTheme(); renderAll();
-    if (!localStorage.getItem("qb_notice_v1")) { localStorage.setItem("qb_notice_v1", "1"); openGuide(); }
+    if (!localStorage.getItem("qb_notice_v2")) { localStorage.setItem("qb_notice_v2", "1"); openGuide(); }
     setInterval(checkClosed, 15000); // 开着页面的，到点 15 秒内自动锁上
   } else {
     applyTheme();
